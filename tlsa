@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+import sys
+import os
+import argparse
+import caller
+
+def main():
+    if len(sys.argv) > 1:
+        final_argument = get_cli_arguments()
+        caller.caller(final_argument)
+    else:
+        print("Utiliza la opción -h o --help para obtener ayuda.")
+        sys.exit(0)
+
+def get_cli_arguments():
+    parser = argparse.ArgumentParser(prog="tlsa")
+
+    main_exc = parser.add_mutually_exclusive_group()
+
+    service_exc = main_exc.add_mutually_exclusive_group()
+    service_exc.add_argument("-si", "--service-install", action="store", nargs=1, choices=["dhcp", "ftp", "dns", "mail"], help="instalar un servicio [dhcp, ftp, dns, mail]", metavar="SERVICIO")
+    service_exc.add_argument("-sc", "--service-config", action="store", nargs=1, choices=["dhcp", "ftp", "dns", "mail"], help="configurar un servicio [dhcp, ftp, dns, mail]", metavar="SERVICIO")
+    service_exc.add_argument("-sr", "--service-remove", action="store", nargs=1, choices=["dhcp", "ftp", "dns", "mail"], help="desinstalar un servicio [dhcp, ftp, dns, mail]", metavar="SERVICIO")
+
+    user_exc = main_exc.add_mutually_exclusive_group()
+    user_exc.add_argument("-cu", "--create-user", action="store", nargs=1, help="crear el usuario USUARIO", metavar="USUARIO")
+    user_exc.add_argument("-du", "--delete-user", action="store", nargs=1, help="eliminar el usuario USUARIO", metavar="USUARIO")
+    user_exc.add_argument("-uu", "--update-user", action="store", nargs=1, help="actualizar información del usuario USUARIO", metavar="USUARIO")
+
+    arguments = parser.parse_args()
+    final_argument = get_final_argument(arguments.__dict__)
+    return final_argument
+
+def get_final_argument(arguments):
+    for action in arguments:
+        if arguments[action] is not None:
+            return {"action": action, "name": arguments[action][0]}
+
+
+
+try:
+    if __name__ == "__main__":
+        if "SUDO_UID" not in os.environ.keys():
+            print("ERROR: Debes ejecutar el programa con permisos de super usuario.")
+            sys.exit(1)
+
+        main()
+except KeyboardInterrupt:
+    sys.exit(0)
